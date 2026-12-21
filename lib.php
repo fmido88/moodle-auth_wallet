@@ -59,7 +59,7 @@ function auth_wallet_bulk_user_actions() {
  * @return void
  */
 function auth_wallet_after_require_login() {
-    global $USER, $CFG, $FULLME, $SESSION;
+    global $USER, $CFG, $FULLME, $SESSION, $DB;
     require_once($CFG->dirroot . '/enrol/wallet/locallib.php');
     require_once($CFG->dirroot.'/login/lib.php');
     if (!isloggedin() || isguestuser() || is_siteadmin()) {
@@ -109,7 +109,6 @@ function auth_wallet_after_require_login() {
         }
         $params['p'] = $USER->secret;
         $params['redirect'] = qualified_me();
-        $params['postdata'] = base64_decode(json_encode($_POST));
     }
 
     $confirmationurl = new moodle_url('/auth/wallet/confirm.php', $params);

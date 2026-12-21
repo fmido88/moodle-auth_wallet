@@ -163,7 +163,8 @@ class auth_plugin_wallet extends auth_plugin_base {
             $payconfirm = auth_wallet_is_confirmed($user);
             $all = $this->config->all;
 
-            $verified = empty($user->secret) || $user->secret === $confirmsecret;
+            // An empty secret never verifies: anybody could pass any value for it.
+            $verified = !empty($user->secret) && hash_equals((string)$user->secret, (string)$confirmsecret);
             if (empty($all) && $user->auth !== 'wallet') {
                 return AUTH_CONFIRM_OK;
 

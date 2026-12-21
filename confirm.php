@@ -47,9 +47,9 @@ if (empty($redirect)) {
 }
 $redirect = new moodle_url($redirect);
 
-if ($postdata = optional_param('postdata', '', PARAM_RAW)) {
-    $postdata = json_decode(base64_encode($postdata), true);
-    $redirect->params($postdata);
+if (!$redirect->is_local_url()) {
+    // Never send a logged in user to an address outside this site (open redirect).
+    $redirect = new moodle_url(core_login_get_return_url());
 }
 
 // Logout button pressed.
@@ -68,12 +68,16 @@ $PAGE->set_context(context_system::instance());
 $PAGE->set_pagelayout('login');
 
 if (empty($all)) {
-    if (!$auth = signup_get_user_confirmation_authplugin() || $auth->authtype !== 'wallet') {
+    $auth = signup_get_user_confirmation_authplugin();
+
+    if (!$auth || $auth->authtype !== 'wallet') {
         throw new moodle_exception('confirmationnotenabled');
     }
 }
 
 $authplugin = new auth_plugin_wallet();
+// True only when the request carries the secret of the user (the link sent to the user). A username alone proves nothing.
+$validsecret = false;
 // Part 1 of the code after pressing the confirmation link in email.
 // Or redirected from the same page if email confirmation not required or already confirmed.
 if ((!empty($p) && !empty($s)) || !empty($data)) {
@@ -92,6 +96,8 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
         throw new moodle_exception('invalidconfirmdata', '', '', s($username));
     }
 
+    $validsecret = !empty($user->secret) && hash_equals((string)$user->secret, (string)$usersecret);
+
     // Check confirmation validation.
     $confirmed = $authplugin->user_confirm($username, $usersecret);
 
@@ -99,7 +105,8 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
         case AUTH_CONFIRM_ALREADY:
         case AUTH_CONFIRM_OK:
             // The user has confirmed successfully, let's log them in.
-            if (empty($user->suspended)) {
+            // Only a request that carries the secret of the user may log them in.
+            if (empty($user->suspended) && ($validsecret || (isloggedin() && $USER->id == $user->id))) {
                 if (!isloggedin() || isguestuser() || $USER->id != $user->id) {
                     complete_user_login($user);
 
@@ -175,12 +182,15 @@ if (!empty($data)) {
     $username   = $s;
 }
 
-// Or just check if the user already loggedin for payments.
-if (!empty($username)) {
+// The user of the confirmation link (only with its secret), or the user already logged in for payments.
+// A username without the secret never selects a user: it would let anybody act as that user.
+if (!empty($username) && $validsecret) {
     $user = get_complete_user_data('username', $username);
 } else if (isloggedin() && !isguestuser()) {
     global $USER;
     $user = fullclone($USER);
+} else {
+    $user = null;
 }
 
 if (!empty($user) && is_object($user) && !isguestuser($user)) {
@@ -219,8 +229,8 @@ if (!empty($user) && is_object($user) && !isguestuser($user)) {
                 $url = new moodle_url('/auth/wallet/confirm.php', $params);
             }
 
-            // Login the user to enable payment.
-            if (!isloggedin() || empty($user->id)) {
+            // Login the user to enable payment, only when the secret of the confirmation link was given.
+            if ((!isloggedin() || empty($user->id)) && $validsecret) {
                 $user = complete_user_login($user);
 
                 core\session\manager::apply_concurrent_login_limit($user->id, session_id());
