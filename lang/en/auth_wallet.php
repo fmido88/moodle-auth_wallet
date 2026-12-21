@@ -56,7 +56,6 @@ $string['payment_required'] = '<h6>Welcome {$a->name}</h5>
 <p>You need to recharge you wallet by {$a->rest} {$a->currency}</p>
 {$a->extrafee}';
 $string['pluginname'] = 'Signup with Wallet Balance Confirm';
-$string['privacy:metadata'] = 'The Signup with Wallet Balance Confirm authentication plugin does not store any personal data.';
 $string['privacy:metadata:auth_wallet_confirm'] = 'Signup with Wallet Balance Confirm plugin store user\'s metadata to check if the user confirmed by payment or not.';
 $string['privacy:metadata:auth_wallet_confirm:confirmed'] = 'If the user is confirmed or not yet.';
 $string['privacy:metadata:auth_wallet_confirm:userid'] = 'The user id.';
@@ -67,3 +66,5 @@ $string['required_fee_desc'] = 'Minimum required payment fee to confirm the acco
 $string['settingerror'] = 'Configuration error, please contact support.';
 $string['usersconfirmed'] = '{$a} user(s) has been confirmed.';
 $string['wallet:manualconfirm'] = 'Manually confirm wallet signup users';
+$string['privacy:metadata:preference:auth_wallet_balanceconfirm'] = 'Whether the user was confirmed by the wallet payment or balance requirement.';
+$string['privacy:metadata:preference:auth_wallet_wantsurl'] = 'The page the user wanted to reach before signing up, used to send them back after confirmation.';
