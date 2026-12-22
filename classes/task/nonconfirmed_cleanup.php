@@ -26,11 +26,11 @@ namespace auth_wallet\task;
 
 use enrol_wallet\local\config;
 use enrol_wallet\local\wallet\balance;
+
 /**
  * Clean up non-confirmed users.
  */
 class nonconfirmed_cleanup extends \core\task\scheduled_task {
-
     /**
      * Name for this task.
      *
@@ -83,7 +83,7 @@ class nonconfirmed_cleanup extends \core\task\scheduled_task {
                 $free = $helper->get_total_free();
                 if (!empty($balance) && $balance > $free) {
                     if (!$gift || ($gift + $balance > $giftvalue)) {
-                        $trace->output('User with id '. $user->id . ' has a balance of '. $balance .', so not deleted.');
+                        $trace->output('User with id ' . $user->id . ' has a balance of ' . $balance . ', so not deleted.');
                         continue;
                     }
                 }
@@ -98,5 +98,4 @@ class nonconfirmed_cleanup extends \core\task\scheduled_task {
         $trace->output('Finished.');
         $trace->finished();
     }
-
 }

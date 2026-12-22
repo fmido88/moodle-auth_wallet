@@ -24,7 +24,7 @@
 
 require_once(__DIR__ . '/../../config.php');
 require_once(__DIR__ . '/lib.php');
-require_once($CFG->dirroot.'/user/editlib.php');
+require_once($CFG->dirroot . '/user/editlib.php');
 global $DB;
 require_login();
 require_capability('auth/wallet:manualconfirm', context_system::instance());

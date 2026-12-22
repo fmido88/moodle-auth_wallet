@@ -1,6 +1,4 @@
 <?php
-
-use enrol_wallet\output\topup_options;
 // This file is part of Moodle - http://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
@@ -24,13 +22,15 @@ use enrol_wallet\output\topup_options;
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use enrol_wallet\output\topup_options;
+
 require_once(__DIR__ . '/../../config.php');
-require_once(__DIR__.'/auth.php');
-require_once(__DIR__.'/lib.php');
+require_once(__DIR__ . '/auth.php');
+require_once(__DIR__ . '/lib.php');
 require_once($CFG->dirroot . '/enrol/wallet/locallib.php');
 require_once($CFG->dirroot . '/login/lib.php');
 require_once($CFG->libdir . '/authlib.php');
-require_once($CFG->dirroot.'/user/editlib.php');
+require_once($CFG->dirroot . '/user/editlib.php');
 
 $p        = optional_param('p', '', PARAM_ALPHANUM);   // Parameter: secret.
 $s        = optional_param('s', '', PARAM_RAW);        // Parameter: username.
@@ -56,7 +56,7 @@ if (!$redirect->is_local_url()) {
 $logout = optional_param('logout', false, PARAM_BOOL);
 if ($logout) {
     require_logout();
-    redirect($CFG->wwwroot.'/');
+    redirect($CFG->wwwroot . '/');
     exit;
 }
 
@@ -81,7 +81,6 @@ $validsecret = false;
 // Part 1 of the code after pressing the confirmation link in email.
 // Or redirected from the same page if email confirmation not required or already confirmed.
 if ((!empty($p) && !empty($s)) || !empty($data)) {
-
     if (!empty($data)) {
         $dataelements = explode('/', $data, 2); // Stop after 1st slash. Rest is username.
         $usersecret = $dataelements[0];
@@ -101,7 +100,7 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
     // Check confirmation validation.
     $confirmed = $authplugin->user_confirm($username, $usersecret);
 
-    switch($confirmed) {
+    switch ($confirmed) {
         case AUTH_CONFIRM_ALREADY:
         case AUTH_CONFIRM_OK:
             // The user has confirmed successfully, let's log them in.
@@ -110,7 +109,7 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
                 if (!isloggedin() || isguestuser() || $USER->id != $user->id) {
                     complete_user_login($user);
 
-                    core\session\manager::apply_concurrent_login_limit($user->id, session_id());    
+                    core\session\manager::apply_concurrent_login_limit($user->id, session_id());
                 }
 
                 // Check where to go, $redirect has a higher preference.
@@ -135,7 +134,7 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
             echo $OUTPUT->header();
 
             echo $OUTPUT->box_start('generalbox centerpara boxwidthnormal boxaligncenter');
-            echo "<p>".get_string("alreadyconfirmed")."</p>\n";
+            echo "<p>" . get_string("alreadyconfirmed") . "</p>\n";
             echo $OUTPUT->single_button(core_login_get_return_url(), get_string('courses'));
             echo $OUTPUT->box_end();
 
@@ -149,8 +148,8 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
             echo $OUTPUT->header();
 
             echo $OUTPUT->box_start('generalbox centerpara boxwidthnormal boxaligncenter');
-            echo "<h3>".get_string("thanks").", ". fullname($USER) . "</h3>\n";
-            echo "<p>".get_string("confirmed")."</p>\n";
+            echo "<h3>" . get_string("thanks") . ", " . fullname($USER) . "</h3>\n";
+            echo "<p>" . get_string("confirmed") . "</p>\n";
             echo $OUTPUT->single_button(core_login_get_return_url(), get_string('continue'));
             echo $OUTPUT->box_end();
 
@@ -194,13 +193,12 @@ if (!empty($username) && $validsecret) {
 }
 
 if (!empty($user) && is_object($user) && !isguestuser($user)) {
-
     // Check if the user already confirmed by payments or not.
     $payconfirm = auth_wallet_is_confirmed($user);
     $all = get_config('auth_wallet', 'all');
     if (empty($user->suspended)) {
-
-        if (!empty($user->confirmed)
+        if (
+            !empty($user->confirmed)
             || empty($emailconfirm) // The user already confirmed by email or not required.
                 && (
                     $user->auth == 'wallet' // This user auth must be wallet.
@@ -209,7 +207,7 @@ if (!empty($user) && is_object($user) && !isguestuser($user)) {
                         && (empty($user->secret) || !empty($user->confirmed))
                         )
                 )
-            ) {
+        ) {
             // Reaching this part of the code means either the user confirmed by email already and wait payment confirmation,
             // or confirmation by email is disabled.
 
@@ -269,15 +267,12 @@ if (!empty($user) && is_object($user) && !isguestuser($user)) {
                     $a['extrafee'] = !empty($extrafee) ? get_string('extrafeerequired', 'auth_wallet', $extrafee) : '';
                     echo get_string('payment_required', 'auth_wallet', $a);
                     echo $topupoption;
-
                 } else if ($confirmmethod === 'fee') { // Signup fee reqired.
-
                     $a['required'] = get_config('auth_wallet', 'required_fee');
                     $a['rest'] = ($a['required'] - $balance);
 
                     echo get_string('fee_required', 'auth_wallet', $a);
                     echo $topupoption;
-
                 } else { // Shouldn't happen.
                     echo $OUTPUT->notification(get_string('settingerror', 'auth_wallet'), 'error', false);
                 }

@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->libdir.'/authlib.php');
+require_once($CFG->libdir . '/authlib.php');
 
 // For further information about authentication plugins please read
 // https://docs.moodle.org/dev/Authentication_plugins.
@@ -36,7 +36,6 @@ require_once($CFG->libdir.'/authlib.php');
  * Authentication class for wallet.
  */
 class auth_plugin_wallet extends auth_plugin_base {
-
     /**
      * Set the properties of the instance.
      */
@@ -79,8 +78,8 @@ class auth_plugin_wallet extends auth_plugin_base {
      */
     public function user_signup($user, $notify = true) {
         global $CFG, $DB, $SESSION;
-        require_once($CFG->dirroot.'/user/profile/lib.php');
-        require_once($CFG->dirroot.'/user/lib.php');
+        require_once($CFG->dirroot . '/user/profile/lib.php');
+        require_once($CFG->dirroot . '/user/lib.php');
 
         $params = [
             'p' => $user->secret,
@@ -140,7 +139,6 @@ class auth_plugin_wallet extends auth_plugin_base {
             } else {
                 return true;
             }
-
         } else { // Redirect to confirm.
             redirect($confirmationurl);
         }
@@ -154,23 +152,23 @@ class auth_plugin_wallet extends auth_plugin_base {
      * @return int
      */
     public function user_confirm($username, $confirmsecret) {
-        global $DB, $SESSION, $CFG;
-        require_once($CFG->dirroot.'/user/editlib.php');
-        require_once(__DIR__.'/lib.php');
+        global $DB, $SESSION, $CFG, $USER;
+        require_once($CFG->dirroot . '/user/editlib.php');
+        require_once(__DIR__ . '/lib.php');
         $user = get_complete_user_data('username', $username);
 
         if (!empty($user)) {
-            $payconfirm = auth_wallet_is_confirmed($user);
             $all = $this->config->all;
 
             // An empty secret never verifies: anybody could pass any value for it.
             $verified = !empty($user->secret) && hash_equals((string)$user->secret, (string)$confirmsecret);
+            // This check may take the fee, so it needs the secret of the user or their own session.
+            $payconfirm = ($verified || (isloggedin() && $USER->id == $user->id)) && auth_wallet_is_confirmed($user);
+
             if (empty($all) && $user->auth !== 'wallet') {
                 return AUTH_CONFIRM_OK;
-
             } else if ($user->confirmed && !empty($payconfirm)) {
                 return AUTH_CONFIRM_ALREADY;
-
             } else if ($verified) {
                 if (!$user->confirmed) {
                     $DB->set_field("user", "confirmed", 1, ["id" => $user->id]);

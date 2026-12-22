@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->libdir.'/authlib.php');
+require_once($CFG->libdir . '/authlib.php');
 
 /**
  * Fire up  each time $CFG load.
@@ -59,9 +59,9 @@ function auth_wallet_bulk_user_actions() {
  * @return void
  */
 function auth_wallet_after_require_login() {
-    global $USER, $CFG, $FULLME, $SESSION, $DB;
+    global $USER, $CFG, $DB;
     require_once($CFG->dirroot . '/enrol/wallet/locallib.php');
-    require_once($CFG->dirroot.'/login/lib.php');
+    require_once($CFG->dirroot . '/login/lib.php');
     if (!isloggedin() || isguestuser() || is_siteadmin()) {
         return;
     }
@@ -70,12 +70,12 @@ function auth_wallet_after_require_login() {
         return;
     }
 
-    if (!empty($SESSION->auth_wallet_confirmed)) {
+    if (auth_wallet_is_session_confirmed($USER->id)) {
         return;
     }
 
-    if (file_exists($CFG->dirroot.'/auth/parent/lib.php')) {
-        require_once($CFG->dirroot.'/auth/parent/lib.php');
+    if (file_exists($CFG->dirroot . '/auth/parent/lib.php')) {
+        require_once($CFG->dirroot . '/auth/parent/lib.php');
         if (auth_parent_is_parent($USER)) {
             return;
         }
@@ -139,13 +139,26 @@ function auth_wallet_should_redirect(moodle_url $url) {
     }
 
     foreach ($paths as $path) {
-        if (stripos($url->get_path(), $path) !== false
-        || stripos($path, $url->get_path()) !== false) {
+        if (
+            stripos($url->get_path(), $path) !== false
+            || stripos($path, $url->get_path()) !== false
+        ) {
             return false;
         }
     }
 
     return true;
+}
+
+/**
+ * Is this user already known as confirmed in the current session?
+ * The session keeps the id of the user, the state of one user says nothing about another one.
+ * @param int $userid
+ * @return bool
+ */
+function auth_wallet_is_session_confirmed(int $userid): bool {
+    global $SESSION;
+    return !empty($SESSION->auth_wallet_confirmed) && (int)$SESSION->auth_wallet_confirmed === $userid;
 }
 
 /**
@@ -155,20 +168,20 @@ function auth_wallet_should_redirect(moodle_url $url) {
  */
 function auth_wallet_is_confirmed($user) {
     global $DB, $SESSION;
-    if (!empty($SESSION->auth_wallet_confirmed)) {
+    if (auth_wallet_is_session_confirmed($user->id)) {
         return true;
     }
     // Check if the user not signed up using this auth plugin.
     $all = get_config('auth_wallet', 'all');
     if (!$all && $user->auth != 'wallet') {
-        $SESSION->auth_wallet_confirmed = true;
+        $SESSION->auth_wallet_confirmed = (int)$user->id;
         return true;
     }
 
     $payconfirm = get_user_preferences('auth_wallet_balanceconfirm', false, $user);
     if ($payconfirm) {
         auth_wallet_set_confirmed($user);
-        $SESSION->auth_wallet_confirmed = true;
+        $SESSION->auth_wallet_confirmed = (int)$user->id;
         return true;
     }
 
@@ -177,11 +190,11 @@ function auth_wallet_is_confirmed($user) {
     if (!$confirmrecord) {
         if (auth_wallet_check_conditions($user)) {
             auth_wallet_set_confirmed($user);
-            $SESSION->auth_wallet_confirmed = true;
+            $SESSION->auth_wallet_confirmed = (int)$user->id;
             return true;
         }
     } else {
-        $SESSION->auth_wallet_confirmed = true;
+        $SESSION->auth_wallet_confirmed = (int)$user->id;
     }
 
     return $confirmrecord;
@@ -247,7 +260,7 @@ function auth_wallet_check_extrafee_validation() {
  */
 function auth_wallet_set_confirmed($user) {
     global $DB, $CFG, $SESSION;
-    require_once($CFG->dirroot.'/user/editlib.php');
+    require_once($CFG->dirroot . '/user/editlib.php');
     $DB->set_field("user", "confirmed", 1, ["id" => $user->id]);
     set_user_preference('auth_wallet_balanceconfirm', true, $user);
     useredit_update_user_preference($user);
@@ -264,5 +277,5 @@ function auth_wallet_set_confirmed($user) {
         $recorddata['timecreated'] = $now;
         $DB->insert_record('auth_wallet_confirm', (object)$recorddata);
     }
-    $SESSION->auth_wallet_confirmed = true;
+    $SESSION->auth_wallet_confirmed = (int)$user->id;
 }

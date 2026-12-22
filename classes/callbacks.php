@@ -17,6 +17,7 @@
 namespace auth_wallet;
 
 use core_user\hook\extend_bulk_user_actions;
+
 /**
  * Class bulk_confirm
  *

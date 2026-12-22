@@ -24,7 +24,7 @@
 
 require_once('../../config.php');
 require_once(__DIR__ . '/lib.php');
-require_once($CFG->dirroot.'/user/editlib.php');
+require_once($CFG->dirroot . '/user/editlib.php');
 
 require_login();
 require_capability('auth/wallet:manualconfirm', context_system::instance());
@@ -62,8 +62,8 @@ if (empty($SESSION->bulk_users)) {
 
 echo $OUTPUT->header();
 
-list($in, $params) = $DB->get_in_or_equal($SESSION->bulk_users);
-$users = $DB->get_records_select('user', 'id '.$in, $params);
+[$in, $params] = $DB->get_in_or_equal($SESSION->bulk_users);
+$users = $DB->get_records_select('user', 'id ' . $in, $params);
 
 $list = html_writer::start_tag('ul');
 foreach ($users as $user) {

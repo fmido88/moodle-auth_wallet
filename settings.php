@@ -24,53 +24,72 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-require_once(__DIR__.'/lib.php');
+require_once(__DIR__ . '/lib.php');
 
 if ($ADMIN->fulltree) {
     // Introductory explanation.
-    $settings->add(new admin_setting_heading('auth_wallet/pluginname', '',
-                                                get_string('auth_walletdescription', 'auth_wallet')));
+    $settings->add(new admin_setting_heading(
+        'auth_wallet/pluginname',
+        '',
+        get_string('auth_walletdescription', 'auth_wallet')
+    ));
 
-    $settings->add(new admin_setting_configcheckbox('auth_wallet/emailconfirm',
-                                                get_string('emailconfirm', 'auth_wallet'),
-                                                get_string('emailconfirm_desc', 'auth_wallet'), 0));
-    $settings->add(new admin_setting_configcheckbox('auth_wallet/all',
-                                                get_string('applytoall', 'auth_wallet'),
-                                                get_string('applytoall_desc', 'auth_wallet'), 0));
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_wallet/emailconfirm',
+        get_string('emailconfirm', 'auth_wallet'),
+        get_string('emailconfirm_desc', 'auth_wallet'),
+        0
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_wallet/all',
+        get_string('applytoall', 'auth_wallet'),
+        get_string('applytoall_desc', 'auth_wallet'),
+        0
+    ));
 
     $options = [
         'balance' => get_string('balance_required', 'auth_wallet'),
         'fee'     => get_string('feerequired', 'auth_wallet'),
     ];
-    $settings->add(new admin_setting_configselect('auth_wallet/criteria',
-                                                get_string('confirmcriteria', 'auth_wallet'),
-                                                get_string('confirmcriteria', 'auth_wallet'), 1, $options));
+    $settings->add(new admin_setting_configselect(
+        'auth_wallet/criteria',
+        get_string('confirmcriteria', 'auth_wallet'),
+        get_string('confirmcriteria', 'auth_wallet'),
+        'balance',
+        $options
+    ));
 
-    $requiredbalance = new admin_setting_configtext('auth_wallet/required_balance',
-                                                get_string('required_balance', 'auth_wallet'),
-                                                get_string('required_balance_desc', 'auth_wallet'),
-                                                0,
-                                                PARAM_FLOAT,
-                                                null);
+    $requiredbalance = new admin_setting_configtext(
+        'auth_wallet/required_balance',
+        get_string('required_balance', 'auth_wallet'),
+        get_string('required_balance_desc', 'auth_wallet'),
+        0,
+        PARAM_FLOAT,
+        null
+    );
     $requiredbalance->set_updatedcallback('auth_wallet_check_extrafee_validation');
 
     $settings->add($requiredbalance);
 
-    $extrafee = new admin_setting_configtext('auth_wallet/extra_fee',
-                                                get_string('extra_fee', 'auth_wallet'),
-                                                get_string('extra_fee_desc', 'auth_wallet'),
-                                                0,
-                                                PARAM_FLOAT,
-                                                null);
+    $extrafee = new admin_setting_configtext(
+        'auth_wallet/extra_fee',
+        get_string('extra_fee', 'auth_wallet'),
+        get_string('extra_fee_desc', 'auth_wallet'),
+        0,
+        PARAM_FLOAT,
+        null
+    );
     $extrafee->set_updatedcallback('auth_wallet_check_extrafee_validation');
     $settings->add($extrafee);
 
-    $requiredfee = new admin_setting_configtext('auth_wallet/required_fee',
-                                                get_string('required_fee', 'auth_wallet'),
-                                                get_string('required_fee_desc', 'auth_wallet'),
-                                                0,
-                                                PARAM_FLOAT,
-                                                null);
+    $requiredfee = new admin_setting_configtext(
+        'auth_wallet/required_fee',
+        get_string('required_fee', 'auth_wallet'),
+        get_string('required_fee_desc', 'auth_wallet'),
+        0,
+        PARAM_FLOAT,
+        null
+    );
     $settings->add($requiredfee);
 
     $settings->hide_if('auth_wallet/required_fee', 'auth_wallet/criteria', 'eq', 'balance');
@@ -81,13 +100,23 @@ if ($ADMIN->fulltree) {
         0 => get_string('no'),
         1 => get_string('yes'),
     ];
-    $settings->add(new admin_setting_configselect('auth_wallet/recaptcha',
-                                                get_string('auth_walletrecaptcha_key', 'auth_wallet'),
-                                                get_string('auth_walletrecaptcha', 'auth_wallet'), 0, $options));
+    $settings->add(new admin_setting_configselect(
+        'auth_wallet/recaptcha',
+        get_string('auth_walletrecaptcha_key', 'auth_wallet'),
+        get_string('auth_walletrecaptcha', 'auth_wallet'),
+        0,
+        $options
+    ));
 
     // Display locking / mapping of profile fields.
     $authplugin = get_auth_plugin('wallet');
-    display_auth_lock_options($settings, $authplugin->authtype, $authplugin->userfields,
-                                                get_string('auth_fieldlocks_help', 'auth'), false, false,
-                                                $authplugin->customfields);
+    display_auth_lock_options(
+        $settings,
+        $authplugin->authtype,
+        $authplugin->userfields,
+        get_string('auth_fieldlocks_help', 'auth'),
+        false,
+        false,
+        $authplugin->customfields
+    );
 }

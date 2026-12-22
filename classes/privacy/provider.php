@@ -39,10 +39,9 @@ use core_privacy\local\request\writer;
  */
 class provider implements
     \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider,
-    \core_privacy\local\request\user_preference_provider,
-    \core_privacy\local\request\core_userlist_provider {
-
+    \core_privacy\local\request\user_preference_provider {
     /**
      * Describe the data stored by this plugin.
      *
@@ -73,7 +72,11 @@ class provider implements
             $value = get_user_preferences($name, null, $userid);
             if ($value !== null) {
                 writer::with_context($context)->export_user_preference(
-                    'auth_wallet', $name, $value, get_string('privacy:metadata:preference:' . $name, 'auth_wallet'));
+                    'auth_wallet',
+                    $name,
+                    $value,
+                    get_string('privacy:metadata:preference:' . $name, 'auth_wallet')
+                );
             }
         }
     }

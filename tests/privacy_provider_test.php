@@ -30,7 +30,6 @@ use core_privacy\tests\provider_testcase;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class privacy_provider_test extends provider_testcase {
-
     /**
      * Create two users with a confirmation record each.
      *
@@ -42,8 +41,10 @@ final class privacy_provider_test extends provider_testcase {
         $u1 = $this->getDataGenerator()->create_user();
         $u2 = $this->getDataGenerator()->create_user();
         foreach ([$u1, $u2] as $u) {
-            $DB->insert_record('auth_wallet_confirm',
-                ['userid' => $u->id, 'confirmed' => 1, 'timecreated' => time(), 'timemodified' => time()]);
+            $DB->insert_record(
+                'auth_wallet_confirm',
+                ['userid' => $u->id, 'confirmed' => 1, 'timecreated' => time(), 'timemodified' => time()]
+            );
         }
         return [$u1, $u2];
     }

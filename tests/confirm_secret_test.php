@@ -25,7 +25,6 @@ namespace auth_wallet;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class confirm_secret_test extends \advanced_testcase {
-
     /**
      * Create an unconfirmed wallet user with a secret and set the plugin up.
      *
