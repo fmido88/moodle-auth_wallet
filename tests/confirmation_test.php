@@ -296,12 +296,14 @@ final class confirmation_test extends \advanced_testcase {
     }
 
     /**
-     * A user of another authentication method needs no confirmation by this plugin.
+     * A user of another authentication method is not confirmed by this plugin, whatever the secret is.
      */
     public function test_user_confirm_other_auth_method(): void {
-        $user = $this->create_wallet_user(0, ['auth' => 'manual']);
+        $user = $this->create_wallet_user(0, ['auth' => 'manual', 'secret' => 'abc123']);
 
-        $this->assertSame(AUTH_CONFIRM_OK, (new \auth_plugin_wallet())->user_confirm($user->username, ''));
+        foreach (['', 'wrong', 'abc123'] as $secret) {
+            $this->assertSame(AUTH_CONFIRM_ERROR, (new \auth_plugin_wallet())->user_confirm($user->username, $secret));
+        }
     }
 
     /**

@@ -166,7 +166,8 @@ class auth_plugin_wallet extends auth_plugin_base {
             $payconfirm = ($verified || (isloggedin() && $USER->id == $user->id)) && auth_wallet_is_confirmed($user);
 
             if (empty($all) && $user->auth !== 'wallet') {
-                return AUTH_CONFIRM_OK;
+                // Not a user of this plugin, there is nothing to confirm.
+                return AUTH_CONFIRM_ERROR;
             } else if ($user->confirmed && !empty($payconfirm)) {
                 return AUTH_CONFIRM_ALREADY;
             } else if ($verified) {

@@ -67,6 +67,11 @@ $PAGE->set_url('/auth/wallet/confirm.php');
 $PAGE->set_context(context_system::instance());
 $PAGE->set_pagelayout('login');
 
+// Installed is not enough, the plugin must be enabled.
+if (!is_enabled_auth('wallet')) {
+    throw new moodle_exception('confirmationnotenabled');
+}
+
 if (empty($all)) {
     $auth = signup_get_user_confirmation_authplugin();
 
@@ -92,7 +97,8 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
 
     $user = get_complete_user_data('username', $username);
     if (!$user || isguestuser($user)) {
-        throw new moodle_exception('invalidconfirmdata', '', '', s($username));
+        // The same answer as for a wrong secret: it must not tell which usernames exist.
+        redirect(new moodle_url('/login/index.php'), get_string('errorwhenconfirming'), null, 'error');
     }
 
     $validsecret = !empty($user->secret) && hash_equals((string)$user->secret, (string)$usersecret);
@@ -104,8 +110,10 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
         case AUTH_CONFIRM_ALREADY:
         case AUTH_CONFIRM_OK:
             // The user has confirmed successfully, let's log them in.
-            // Only a request that carries the secret of the user may log them in.
-            if (empty($user->suspended) && ($validsecret || (isloggedin() && $USER->id == $user->id))) {
+            // Only a request that carries the secret of the user may log them in, and only to finish the confirmation:
+            // the link of an account that is already confirmed is not a way to log in.
+            $canlogin = $validsecret && $confirmed === AUTH_CONFIRM_OK;
+            if (empty($user->suspended) && ($canlogin || (isloggedin() && $USER->id == $user->id))) {
                 if (!isloggedin() || isguestuser() || $USER->id != $user->id) {
                     complete_user_login($user);
 
@@ -157,9 +165,7 @@ if ((!empty($p) && !empty($s)) || !empty($data)) {
             exit;
         case AUTH_CONFIRM_ERROR:
             // Error while confirming.
-            // NOTE throw error.
-            debugging('Confirmation Error.');
-            redirect(new moodle_url('/login/index.php'), get_string('invalidconfirmdata', 'error'), null, 'error');
+            redirect(new moodle_url('/login/index.php'), get_string('errorwhenconfirming'), null, 'error');
             exit;
         case AUTH_CONFIRM_FAIL:
             // If AUTH_CONFIRM_FAIL means that the user not confirmed yet, go to part 2 of the code.
