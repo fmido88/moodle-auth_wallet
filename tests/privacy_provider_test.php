@@ -28,7 +28,9 @@ use core_privacy\tests\provider_testcase;
  * @category   test
  * @copyright  2026 Mohammad Farouk <phun.for.physics@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \auth_wallet\privacy\provider
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\auth_wallet\privacy\provider::class)]
 final class privacy_provider_test extends provider_testcase {
     /**
      * Create two users with a confirmation record each.

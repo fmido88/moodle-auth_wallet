@@ -139,7 +139,8 @@ class auth_plugin_wallet extends auth_plugin_base {
             } else {
                 return true;
             }
-        } else { // Redirect to confirm.
+        } else {
+            // Redirect to confirm.
             redirect($confirmationurl);
         }
     }

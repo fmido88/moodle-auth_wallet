@@ -266,20 +266,23 @@ if (!empty($user) && is_object($user) && !isguestuser($user)) {
                 $renderer = enrol_wallet\output\helper::get_wallet_renderer();
                 $topupoption = $renderer->render(new topup_options());
 
-                if ($confirmmethod === 'balance') { // Minimum balance required.
+                if ($confirmmethod === 'balance') {
+                    // Minimum balance required.
                     $extrafee = get_config('auth_wallet', 'extra_fee');
                     $a['required'] = get_config('auth_wallet', 'required_balance');
                     $a['rest'] = ($a['required'] - $balance);
                     $a['extrafee'] = !empty($extrafee) ? get_string('extrafeerequired', 'auth_wallet', $extrafee) : '';
                     echo get_string('payment_required', 'auth_wallet', $a);
                     echo $topupoption;
-                } else if ($confirmmethod === 'fee') { // Signup fee reqired.
+                } else if ($confirmmethod === 'fee') {
+                    // Signup fee required.
                     $a['required'] = get_config('auth_wallet', 'required_fee');
                     $a['rest'] = ($a['required'] - $balance);
 
                     echo get_string('fee_required', 'auth_wallet', $a);
                     echo $topupoption;
-                } else { // Shouldn't happen.
+                } else {
+                    // Shouldn't happen.
                     echo $OUTPUT->notification(get_string('settingerror', 'auth_wallet'), 'error', false);
                 }
 

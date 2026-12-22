@@ -1,7 +1,8 @@
 # Changelog #
 
 ## V 6.0.2 ##
-- Security: the confirmation page checks the secret of the link before it logs a user in. Please update.
+- **Security, critical: please update immediately.** The confirmation page now checks the secret of the link before it logs a user in. All earlier versions are affected, even where the plugin is installed but not enabled.
+- Security: the confirmation page works only when the plugin is enabled, confirms only the users of this plugin (or all users when "all" is on), does not log in accounts that are already confirmed, and no longer tells which usernames exist.
 - Security: the confirmation state kept in the session is used only for its own user, and a fee is only taken from a user who is logged in or used their own link.
 - Privacy: the plugin can now export and delete the data it stores about users.
 - Added the Arabic language strings.

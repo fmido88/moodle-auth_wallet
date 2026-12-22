@@ -23,7 +23,9 @@ namespace auth_wallet;
  * @category   test
  * @copyright  2026 Mohammad Farouk <phun.for.physics@gmail.com>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \auth_plugin_wallet
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\auth_plugin_wallet::class)]
 final class confirm_secret_test extends \advanced_testcase {
     /**
      * Create an unconfirmed wallet user with a secret and set the plugin up.
