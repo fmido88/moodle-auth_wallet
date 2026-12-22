@@ -34,7 +34,6 @@ function xmldb_auth_wallet_upgrade($oldversion) {
     $dbman = $DB->get_manager();
 
     if ($oldversion < 2023081508) {
-
         // Define table enrol_wallet_awards and its fields.
         $table = new xmldb_table('auth_wallet_confirm');
         $table->add_field('id', XMLDB_TYPE_INTEGER, 10, null, XMLDB_NOTNULL, true);

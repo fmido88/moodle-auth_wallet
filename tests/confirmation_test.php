@@ -63,7 +63,7 @@ final class confirmation_test extends \advanced_testcase {
     private function create_wallet_user(float $amount = 0, array $record = []): \stdClass {
         $user = $this->getDataGenerator()->create_user($record + ['auth' => 'wallet']);
         if ($amount > 0) {
-            (new balance_op($user->id))->credit($amount, balance_op::C_PAYMENT);
+            (new balance_op($user->id))->credit($amount, balance_op::OTHER);
         }
         return $user;
     }
@@ -207,7 +207,7 @@ final class confirmation_test extends \advanced_testcase {
         $this->assertFalse(auth_wallet_check_conditions($user));
         $this->assertFalse((bool)auth_wallet_is_confirmed($user));
 
-        (new balance_op($user->id))->credit(60, balance_op::C_PAYMENT);
+        (new balance_op($user->id))->credit(60, balance_op::OTHER);
         $this->reset_session();
         $this->assertTrue((bool)auth_wallet_is_confirmed($user));
     }

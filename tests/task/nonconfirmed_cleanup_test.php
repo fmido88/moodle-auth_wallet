@@ -119,7 +119,7 @@ final class nonconfirmed_cleanup_test extends \advanced_testcase {
     public function test_keeps_user_with_paid_balance(): void {
         global $DB;
         $user = $this->create_signup();
-        (new balance_op($user->id))->credit(10, balance_op::C_PAYMENT);
+        (new balance_op($user->id))->credit(10, balance_op::OTHER);
 
         $this->run_task();
 
