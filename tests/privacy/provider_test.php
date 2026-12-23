@@ -31,7 +31,7 @@ use core_privacy\tests\provider_testcase;
  * @covers     \auth_wallet\privacy\provider
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(\auth_wallet\privacy\provider::class)]
-final class privacy_provider_test extends provider_testcase {
+final class provider_test extends provider_testcase {
     /**
      * Create two users with a confirmation record each.
      *
