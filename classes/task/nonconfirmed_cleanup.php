@@ -88,7 +88,12 @@ class nonconfirmed_cleanup extends \core\task\scheduled_task {
                     }
                 }
 
-                user_delete_user($user);
+                // The function user_delete_user() is deprecated since Moodle 5.3.
+                if (method_exists(\core\user::class, 'delete_user')) {
+                    \core\user::delete_user($user);
+                } else {
+                    user_delete_user($user);
+                }
             }
 
             $DB->delete_records('auth_wallet_confirm', ['userid' => $record->userid]);

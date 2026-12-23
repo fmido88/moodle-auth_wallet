@@ -8,6 +8,7 @@
 - Added the Arabic language strings.
 - The default of "Confirmation Requirement" is now "Balance Required". The old default was not one of the choices. After upgrading, check this setting and save it.
 - Added PHPUnit and Behat tests, a GitHub CI workflow, a workflow that submits releases to Moodle Marketplace, and this changelog.
+- Signing up and the cleanup of unconfirmed users no longer call functions that are deprecated on Moodle 5.3.
 - Code style fixes.
 
 ## V 6.0.0 ##

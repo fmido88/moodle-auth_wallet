@@ -97,9 +97,14 @@ class auth_plugin_wallet extends auth_plugin_base {
         $exist = get_complete_user_data('username', $user->username);
         if (empty($exist->id)) {
             $trigger = true;
-            $user->id = user_create_user($user, false, false);
-
-            user_add_password_history($user->id, $plainpassword);
+            // The functions of user/lib.php are deprecated since Moodle 5.3.
+            if (method_exists(\core\user::class, 'create_user')) {
+                $user->id = \core\user::create_user($user, false, false);
+                \core\user::add_password_history($user->id, $plainpassword);
+            } else {
+                $user->id = user_create_user($user, false, false);
+                user_add_password_history($user->id, $plainpassword);
+            }
 
             // Save any custom profile field information.
             profile_save_data($user);
