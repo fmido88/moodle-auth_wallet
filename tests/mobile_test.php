@@ -109,6 +109,7 @@ final class mobile_test extends \advanced_testcase {
         $this->assertSame('', $this->send('tool_mobile_call_external_functions'));
         $this->assertSame('', $this->send('tool_mobile_get_content', ['enrol_wallet', 'mobile_wallet', []]));
         $this->assertSame('', $this->send('enrol_wallet_mobile_coupon'));
+        $this->assertSame('', $this->send('core_enrol_get_users_courses', [1]));
 
         set_config('criteria', 'balance', 'auth_wallet');
         $this->assertSame('mobile_balancerequired', $this->send());
@@ -133,6 +134,18 @@ final class mobile_test extends \advanced_testcase {
             unset($SESSION->auth_wallet_confirmed);
             $this->setUser(\core_user::get_user($user->id));
         }
+        $this->assertEqualsWithDelta(70, (new balance($user->id))->get_total_balance(), 0.001);
+    }
+
+    /**
+     * The wallet page is opened after the fee is taken, not before it.
+     */
+    public function test_wallet_page_takes_the_fee(): void {
+        $user = $this->login_user(100);
+
+        $this->assertSame('', $this->send('tool_mobile_get_content', ['enrol_wallet', 'mobile_wallet', []]));
+        $this->assertEqualsWithDelta(70, (new balance($user->id))->get_total_balance(), 0.001);
+        $this->assertSame('', $this->send());
         $this->assertEqualsWithDelta(70, (new balance($user->id))->get_total_balance(), 0.001);
     }
 

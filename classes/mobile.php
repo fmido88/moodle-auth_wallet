@@ -37,6 +37,8 @@ class mobile {
         'core_user_add_user_device',
         'core_user_remove_user_device',
         'core_user_agree_site_policy',
+        // The names of the courses only. Without it the user menu of the app never ends loading.
+        'core_enrol_get_users_courses',
         'enrol_wallet_mobile_coupon',
         'tool_mobile_',
         'tool_policy_',
@@ -50,12 +52,18 @@ class mobile {
      * @throws moodle_exception with what the user has to do.
      */
     public static function check_request(string $function, array $params): void {
-        if (
-            !get_config('auth_wallet', 'mobileblock')
-            || self::is_allowed($function, $params)
-            || !static::is_app_request()
-            || !self::must_pay()
-        ) {
+        if (!get_config('auth_wallet', 'mobileblock')) {
+            return;
+        }
+
+        $allowed = self::is_allowed($function, $params);
+
+        // The wallet page always opens, but the fee is taken before it, so that it shows the right balance.
+        if ($allowed && $function !== 'tool_mobile_get_content') {
+            return;
+        }
+
+        if (!static::is_app_request() || !self::must_pay() || $allowed) {
             return;
         }
 
