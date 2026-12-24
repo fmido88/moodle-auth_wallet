@@ -50,6 +50,10 @@ $string['fee_required'] = '<h6>Welcome {$a->name}</h5>
 <p>You need to recharge you wallet by {$a->rest} {$a->currency} to complete payment</p>';
 $string['feerequired'] = 'Fee Required';
 $string['manual_confirm'] = 'Manual wallet balance confirmation for users';
+$string['mobile_balancerequired'] = 'Your account is not active yet. Add balance on the website until your wallet has at least {$a}, then try again in the app.';
+$string['mobile_feerequired'] = 'Your account is not active yet. Pay the first payment of {$a} on the website, then try again in the app.';
+$string['mobileblock'] = 'Require the payment in the Moodle app';
+$string['mobileblock_desc'] = 'Users who did not make the first payment can log in to the Moodle app, but see a message with the required amount instead of their courses. They can still open the wallet page of the app. When this is off, they can use the app without paying. As on the website, the fee is taken from the wallet when the balance is enough.';
 $string['payment_required'] = '<h6>Welcome {$a->name}</h5>
 <p>In order to complete your signup you must have a balance of {$a->required} {$a->currency} in your wallet.</p>
 <p><strong>Your current balance is {$a->balance} {$a->currency}</strong></p>

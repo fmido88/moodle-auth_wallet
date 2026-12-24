@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'auth_wallet';
-$plugin->release = '6.0.2';
-$plugin->version = 2026122300;
+$plugin->release = '6.1.0';
+$plugin->version = 2026122400;
 $plugin->requires = 2025041400; // Moodle 5.0.
 $plugin->supported = [500, 503];
 $plugin->maturity = MATURITY_STABLE;

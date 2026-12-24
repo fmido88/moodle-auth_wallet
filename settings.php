@@ -46,6 +46,12 @@ if ($ADMIN->fulltree) {
         get_string('applytoall_desc', 'auth_wallet'),
         0
     ));
+    $settings->add(new admin_setting_configcheckbox(
+        'auth_wallet/mobileblock',
+        get_string('mobileblock', 'auth_wallet'),
+        get_string('mobileblock_desc', 'auth_wallet'),
+        0
+    ));
 
     $options = [
         'balance' => get_string('balance_required', 'auth_wallet'),

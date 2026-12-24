@@ -14,6 +14,7 @@ This plugin provide the ability to let users to self-register themselves and con
 * Optional confirmation by email before the payment step.
 * Optionally require the payment from users of other authentication methods too.
 * Users who have not paid are sent to a payment page with the ways to top up the wallet.
+* Optionally the same in the Moodle app: users who have not paid see what they have to pay.
 * Administrators can confirm users by hand, one page for selected users and a bulk user action.
 * A scheduled task deletes users who never confirmed.
 
@@ -53,6 +54,7 @@ The settings are in _Site administration > Plugins > Authentication > Signup wit
 |---------|--------------|
 | Send confirmation email | The user first confirms the email address by the link sent to it, then pays. When it is off, the user goes to the payment page right after signing up. Off by default. |
 | Apply to all | Require the balance or fee from users of all authentication methods, not only the users of this plugin. Off by default. |
+| Require the payment in the Moodle app | Users who have not paid can log in to the app, but see a message with the required amount instead of their courses. They can still open the wallet page of the app. When it is off, they can use the app without paying. Off by default. |
 | Confirmation Requirement | "Balance Required": the wallet must hold at least the required balance. "Fee Required": the required fee is taken from the wallet. |
 | Min required balance. | The balance needed with "Balance Required". |
 | Extra fee | An amount taken from the balance on confirmation, with "Balance Required". It cannot be more than the required balance. |

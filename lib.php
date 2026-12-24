@@ -62,7 +62,7 @@ function auth_wallet_after_require_login() {
     global $USER, $CFG, $DB;
     require_once($CFG->dirroot . '/enrol/wallet/locallib.php');
     require_once($CFG->dirroot . '/login/lib.php');
-    if (!isloggedin() || isguestuser() || is_siteadmin()) {
+    if (!isloggedin() || isguestuser()) {
         return;
     }
 
@@ -74,16 +74,7 @@ function auth_wallet_after_require_login() {
         return;
     }
 
-    if (file_exists($CFG->dirroot . '/auth/parent/lib.php')) {
-        require_once($CFG->dirroot . '/auth/parent/lib.php');
-        if (auth_parent_is_parent($USER)) {
-            return;
-        }
-    }
-
-    $all = get_config('auth_wallet', 'all');
-    // Disable redirection in case of another auth plugin.
-    if (empty($all) && $USER->auth !== 'wallet') {
+    if (auth_wallet_is_exempt($USER)) {
         return;
     }
 
@@ -113,6 +104,39 @@ function auth_wallet_after_require_login() {
 
     $confirmationurl = new moodle_url('/auth/wallet/confirm.php', $params);
     redirect($confirmationurl);
+}
+
+/**
+ * The users who never have to pay: administrators, parents, and the users of other methods unless it applies to all.
+ * @param object $user
+ * @return bool
+ */
+function auth_wallet_is_exempt($user): bool {
+    global $CFG;
+
+    if (is_siteadmin($user)) {
+        return true;
+    }
+
+    if (file_exists($CFG->dirroot . '/auth/parent/lib.php')) {
+        require_once($CFG->dirroot . '/auth/parent/lib.php');
+        if (auth_parent_is_parent($user)) {
+            return true;
+        }
+    }
+
+    return empty(get_config('auth_wallet', 'all')) && $user->auth !== 'wallet';
+}
+
+/**
+ * Called before each web service: the app is closed for users who did not make the first payment, if the setting is on.
+ * @param object $function the information of the web service.
+ * @param array $params
+ * @return bool always false: the web service runs as usual, unless an exception stops it.
+ */
+function auth_wallet_override_webservice_execution($function, $params) {
+    auth_wallet\mobile::check_request($function->name, $params);
+    return false;
 }
 
 /**

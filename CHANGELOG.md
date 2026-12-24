@@ -1,5 +1,8 @@
 # Changelog #
 
+## V 6.1.0 ##
+- New setting "Require the payment in the Moodle app", off by default. Users who did not make the first payment could use the Moodle app without it. With the setting on they see a message with the required amount, and can still open the wallet page of the app.
+
 ## V 6.0.2 ##
 - **Security, critical: please update immediately.** The confirmation page now checks the secret of the link before it logs a user in. All earlier versions are affected, even where the plugin is installed but not enabled.
 - Security: the confirmation page works only when the plugin is enabled, confirms only the users of this plugin (or all users when "all" is on), does not log in accounts that are already confirmed, and no longer tells which usernames exist.
